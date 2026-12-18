@@ -2,6 +2,7 @@ package io.dustline.game
 
 import android.content.res.Resources
 import android.graphics.BitmapFactory
+import android.graphics.Bitmap
 import android.opengl.GLES20.*
 import android.opengl.GLSurfaceView
 import android.opengl.GLUtils
@@ -21,6 +22,10 @@ class Highway(private val state:Session,private val res:Resources):GLSurfaceView
         varying highp vec3 world;
         void main(){
             world=xyz;world.z+=offset;col=tint;
+            if(tint.b>3.5 && tint.g<.5){
+                // Only foliage uses the original ground-level transition.
+                world.y-=22.*smoothstep(61.,90.,world.z);
+            }
             gl_Position=project(world);
             if(xyz.z < -500.) gl_Position=vec4(xyz.xy,.9999,1.);
         }
@@ -30,11 +35,12 @@ class Highway(private val state:Session,private val res:Resources):GLSurfaceView
         varying mediump vec3 col;
         varying highp vec3 world;
         uniform vec3 mist, sand;
-        uniform sampler2D vista, road, stone, panoramas, noiseMap;
+        uniform sampler2D vista, road, stone, panoramas, noiseMap, wild;
         uniform float travel, biome;
         uniform vec4 camera;
         void main(){
             vec3 c=col;
+            float opacity=1.;
             if(world.z < -500.){
                 vec2 uv=vec2(.5+world.x*.401+camera.x*.009,(1.-world.y)*1.891);
                 if(biome<.5)c=texture2D(vista,uv).rgb;
@@ -47,7 +53,30 @@ class Highway(private val state:Session,private val res:Resources):GLSurfaceView
                 c=mix(c,mist,smoothstep(.844,.984,uv.y));
             } else {
                 float x=abs(world.x),z=world.z+travel;
-                if(c.b>2.5){
+                if(c.b>3.5){
+                    // Premultiplied atlas. Keep depth writes so overlapping branches occlude one another.
+                    vec4 cut=texture2D(wild,col.rg);
+                    if(cut.a<.41)discard;
+                    c=cut.rgb/cut.a*(col.b-4.);
+                    bool leaf=col.g<.5;
+                    // Keep rock vertices fixed. Blend into the actual horizon before
+                    // reaching the nearest edge of a newly streamed section.
+                    if(!leaf){
+                        opacity=1.-smoothstep(47.,91.,world.z);
+                        if(opacity<=0.)discard;
+                    }
+                    if(leaf && biome==6.){
+                        float gold=dot(c,vec3(.35,.57,.08));
+                        c=mix(c,vec3(1.58,.78,.18)*gold,smoothstep(.0,.12,c.g-c.b));
+                    }
+                    if(leaf && biome==3.)c*=vec3(.68,.94,.85);
+                    if(leaf && biome==0.)c*=vec3(1.32,.99,.81);
+                    if(biome==7.)c*=vec3(.48,.57,.78);
+                    if(biome==5. && !leaf)c=mix(c,vec3(dot(c,vec3(.5,.35,.15))),.59);
+                    c*=.65+.35*smoothstep(.0,leaf?.92:1.52,world.y);
+                    if(!leaf)c=mix(c,mist,.054+.066*smoothstep(1.,14.,world.y));
+                    if(leaf && biome==1. && world.y<.6)c=mix(c,vec3(.75,.81,.88),.55);
+                } else if(c.b>2.5){
                     // Graphic architecture, projected in world units so facade details scroll with the road.
                     vec2 pos=vec2((world.x+z)*1.07,world.y*.76);
                     vec2 cell=fract(pos);
@@ -62,16 +91,6 @@ class Highway(private val state:Session,private val res:Resources):GLSurfaceView
                     c=mix(wall,mix(wall*.39,glow*.89,lit),litWindow);
                     c*=.81+.14*cos(pos.x*4.)+.13*scar;
                     c*=.51+.49*smoothstep(0.,4.,world.y);
-                } else if(c.b>1.5){
-                    vec2 tex=vec2(world.x*.11+z*.135,world.y*.173+z*.019);
-                    vec3 leaves=texture2D(noiseMap,tex).rgb;
-                    float density=dot(leaves,vec3(.57,.21,.22));
-                    float fleck=texture2D(noiseMap,tex*3.08).g;
-                    if(density+.19*fleck<.389)discard;
-                    vec3 evergreen=mix(vec3(.038,.116,.061),vec3(.414,.573,.186),smoothstep(.29,.87,density));
-                    vec3 autumn=mix(vec3(.26,.082,.032),vec3(1.,.63,.135),smoothstep(.28,.82,density));
-                    c=(biome==6.?autumn:evergreen)*col.r*(.56+fleck*.78);
-                    if(biome==1.)c=mix(c,vec3(.86,.92,1.),smoothstep(.33,.69,density+.18*col.g));
                 } else if(c.r>1.5){
                     if(x<5.5){
                         vec3 tar=texture2D(road,vec2(world.x/11.+.5,z/24.)).rgb;
@@ -96,6 +115,12 @@ class Highway(private val state:Session,private val res:Resources):GLSurfaceView
                         c=texture2D(stone,ground*.159).rgb*sand;
                         c=mix(c,vec3(.49,.26,.15),.32*(1.-smoothstep(5.5,8.,x)));
                         c*=.64+.36*smoothstep(5.5,6.7,x);
+                        vec3 soil=texture2D(noiseMap,ground*.125).rgb;
+                        c*=.73+.51*soil.b;
+                        if(biome==0. || biome==1. || biome==7. || biome==3. || biome==6.){
+                            vec2 root=vec2((x-9.1)*.38,(mod(z+4.5,9.)-4.5)*.31);
+                            c*=.49+.51*smoothstep(.13,1.2,length(root)+soil.r*.21);
+                        }
                         if(biome==3. || biome==6. || biome==1.){
                             float shadow=smoothstep(.14,.72,texture2D(noiseMap,vec2(world.x,z)*.068).r);
                             c*=.39+.61*shadow;
@@ -103,18 +128,13 @@ class Highway(private val state:Session,private val res:Resources):GLSurfaceView
                         if(biome==5. && world.x<0.)c=vec3(.06,.46,.59)+c*.21;
                         if(biome==2. || biome==8. || biome==9.) c*=.7;
                     }
-                } else if(col.g>1.5){
-                    vec2 uv=vec2(world.x*.071+(world.z+travel)*.073,world.y*.115+world.x*.009);
-                    vec3 rock=texture2D(stone,uv).rgb;
-                    c=rock*col.r*vec3(.97,.86,.9);
-                    if(biome==1.)c=mix(c.bgr,vec3(.86,.96,1.),col.b);
-                    if(biome==3. || biome==6.)c*=vec3(.69,1.21,.56);
-                    if(biome==7.)c=c.bgr*vec3(.54,.63,.74);
                 }
                 c+=vec3(.054,.031,.012)*smoothstep(2.,34.,world.z);
-                c=mix(c,mist,smoothstep(33.,110.,world.z));
+                float fog=smoothstep(33.,110.,world.z);
+                if(col.b>3.5)fog*=1.-.64*smoothstep(1.,7.,world.y);
+                c=mix(c,mist,fog);
             }
-            gl_FragColor=vec4(c,1.);
+            gl_FragColor=vec4(c,opacity);
         }
     """
     private val buffer=ByteBuffer.allocateDirect(6*4*162000).order(ByteOrder.nativeOrder()).asFloatBuffer()
@@ -148,14 +168,17 @@ class Highway(private val state:Session,private val res:Resources):GLSurfaceView
     private var cachedRegion=-1
     private var frames=0
     private var lastFrame=0L
-    private val textures=IntArray(5)
+    private val textures=IntArray(6)
     private fun texture(i:Int,resource:Int,name:String) {
         glActiveTexture(GL_TEXTURE0+i)
         glBindTexture(GL_TEXTURE_2D,textures[i])
-        val bmp=BitmapFactory.decodeResource(res,resource)
+        val input=BitmapFactory.decodeResource(res,resource)
+        // Power-of-two dimensions allow a full mip chain on ES 2.0.
+        val bmp=if(i==5) Bitmap.createScaledBitmap(input,1024,1024,true) else input
+        if(input!==bmp)input.recycle()
         GLUtils.texImage2D(GL_TEXTURE_2D,0,bmp,0)
         bmp.recycle()
-        val wrap=if(i==0 || i==3)GL_CLAMP_TO_EDGE else GL_REPEAT
+        val wrap=if(i==0 || i==3 || i==5)GL_CLAMP_TO_EDGE else GL_REPEAT
         glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,wrap)
         glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,wrap)
         glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR)
@@ -173,12 +196,13 @@ class Highway(private val state:Session,private val res:Resources):GLSurfaceView
         biome=glGetUniformLocation(program,"biome")
         mist=glGetUniformLocation(program,"mist"); sand=glGetUniformLocation(program,"sand")
         glEnableVertexAttribArray(0); glEnableVertexAttribArray(1)
-        glGenTextures(5,textures,0)
+        glGenTextures(textures.size,textures,0)
         texture(0,R.drawable.horizon,"vista")
         texture(1,R.drawable.macadam,"road")
         texture(2,R.drawable.sandstone,"stone")
         texture(3,R.drawable.theaters,"panoramas")
         texture(4,R.drawable.turbulence,"noiseMap")
+        texture(5,R.drawable.wilderness,"wild")
         fleet=Fleet(res)
         fx=Effects()
     }
@@ -321,31 +345,39 @@ class Highway(private val state:Session,private val res:Resources):GLSurfaceView
             }
         }
     }
-    private val heights=floatArrayOf(0f,.24f,.34f,.38f,.65f,.69f,.89f,.97f,1f)
-    private val radii=floatArrayOf(1f,.81f,.74f,.726f,.59f,.55f,.495f,.401f,.18f)
-    private val rings=FloatArray(9*17*3)
-    private fun bluff(seed:Float,h:Float,r:Float){
-        var n=0
-        for(j in heights.indices)for(i in 0..16){
-            val a=i*.392699f
-            val d=r*radii[j]*(1f+.19f*sin(5*a+seed)+.12f*cos(7*a+seed+j*.72f)+.078f*sin(3*a-j+seed))
-            rings[n++]=d*cos(a)
-            rings[n++]=h*heights[j]*(1f+.048f*sin(a*3+seed)+.023f*cos(j+a*5))
-            rings[n++]=d*sin(a)*1.32f
+    // Bend the photographed surfaces in depth to give slopes and tree crowns
+    // parallax. Every patch shares the same static terrain VBO as the road furniture.
+    private fun patch(tile:Int,w:Float,h:Float,seed:Float,base:Float,depth:Float,shade:Float) {
+        val rock=tile>=2
+        val mirror=sin(seed*13.7f)<0f
+        val cols=if(rock)8 else 4
+        val rows=if(rock)4 else 3
+        val u0=if(tile%2==0).002f else .503f
+        val v0=if(rock).53f else .003f
+        fun point(i:Int,j:Int) {
+            val u=i.toFloat()/cols
+            val v=j.toFloat()/rows
+            val t=u*2-1
+            val ridge=if(rock) .13f*sin(seed+u*17f+v*2f) else 0f
+            val bulge=(1-t*t)*sin(v*2.56f+.23f)
+            val y=base+h*v*(1f+if(rock).099f*sin(9f*u+seed) else .033f*t)
+            cr=u0+(if(mirror)1-u else u)*.495f
+            cg=v0+(1-v)*if(rock).463f else .493f
+            cb=4f+shade*(1f+.069f*t+.19f*ridge)
+            this@Highway.v(t*w*.5f,y,depth*(ridge-bulge))
         }
-        for(j in 0..7)for(i in 0..15){
-            val a=(j*17+i)*3;val b=a+3;val d=a+51;val e=d+3
-            val sun=(cos(i*.3927f+.21f)+sin(i*.3927f+.21f))*.67f
-            cr=(.72f+sun*.42f+.123f*sin(seed+i*3f+j)+if(j==0 || j==7).19f else .02f).coerceIn(.38f,1.42f)
-            cg=2f;cb=if(j>5 || j==2).91f else .2f
-            face(rings[a],rings[a+1],rings[a+2],rings[b],rings[b+1],rings[b+2],
-                rings[e],rings[e+1],rings[e+2],rings[d],rings[d+1],rings[d+2])
+        for(i in 0 until cols)for(j in 0 until rows){
+            point(i,j);point(i+1,j);point(i+1,j+1)
+            point(i,j);point(i+1,j+1);point(i,j+1)
         }
-        cr=1.24f;cg=2f;cb=1f
-        for(i in 0..15){
-            val a=(8*17+i)*3
-            v(0f,h,0f);v(rings[a],rings[a+1],rings[a+2]);v(rings[a+3],rings[a+4],rings[a+5])
-        }
+    }
+    private fun outcrop(seed:Float,h:Float,w:Float,alpine:Boolean){
+        val tile=if(alpine)3 else 2
+        patch(tile,w,h,seed,-.075f*h,w*.16f,.93f+.092f*cos(seed))
+    }
+    private fun tree(height:Float,seed:Float,pine:Boolean=false){
+        val w=height*(if(pine).64f else .91f+.15f*sin(seed*7f))
+        patch(if(pine)1 else 0,w,height,seed,-height*.044f,w*.19f,.96f+.12f*cos(seed*5.3f))
     }
     // Twenty-four road sections form a circular VBO. Only the visible slice is
     // submitted. A single depth translation scrolls all of its geometry.
@@ -368,42 +400,17 @@ class Highway(private val state:Session,private val res:Resources):GLSurfaceView
         glVertexAttribPointer(1,3,GL_FLOAT,false,24,12)
         val z=distance%216f
         val start=(z/9f).toInt()
-        val end=start+12
+        val end=start+13
+        glEnable(GL_BLEND)
+        glBlendFunc(GL_SRC_ALPHA,GL_ONE_MINUS_SRC_ALPHA)
         glUniform1f(offset,-z)
         glDrawArrays(GL_TRIANGLES,pieces[start],pieces[min(24,end)]-pieces[start])
         if(end>24){
             glUniform1f(offset,216f-z)
             glDrawArrays(GL_TRIANGLES,0,pieces[end-24])
         }
+        glDisable(GL_BLEND)
         glBindBuffer(GL_ARRAY_BUFFER,0)
-    }
-    // Irregular crown volumes. View-independent foliage texture adds smaller clumps.
-    private fun crown(x:Float,y:Float,z:Float,w:Float,h:Float,seed:Float){
-        for(i in 0..7){
-            val a=i*.7853982f;val b=a+.7853982f
-            val ra=w*(.89f+.16f*sin(a*3f+seed))
-            val rb=w*(.89f+.16f*sin(b*3f+seed))
-            val xa=x+cos(a)*ra;val za=z+sin(a)*ra
-            val xb=x+cos(b)*rb;val zb=z+sin(b)*rb
-            cr=.71f+.21f*cos(a)+.11f*sin(seed);cg=.18f;cb=2f
-            v(x,y-h*.63f,z);v(xa,y,za);v(xb,y,zb)
-            cr+=.22f;cg=.7f
-            face(xa,y,za,xb,y,zb,x+(xb-x)*.69f,y+h*.65f,z+(zb-z)*.69f,
-                x+(xa-x)*.69f,y+h*.65f,z+(za-z)*.69f)
-            cr+=.23f;cg=1f
-            v(x+(xa-x)*.69f,y+h*.65f,z+(za-z)*.69f)
-            v(x+(xb-x)*.69f,y+h*.65f,z+(zb-z)*.69f);v(x,y+h,z)
-        }
-    }
-    private fun tree(height:Float,seed:Float){
-        box(0f,height*.27f,0f,.31f,height*.57f,.28f,0x402f27,.52f)
-        for(j in 0..3){
-            val a=seed+j*2.39f
-            val h=height*(.38f+.11f*j)
-            val radius=height*(.27f-.021f*j)
-            val spread=height*(.155f-.039f*j)
-            crown(cos(a)*spread,h,sin(a)*spread,radius,height*.28f,a)
-        }
     }
     private fun building(h:Float,ruins:Boolean){
         val body=if(ruins)0x493737 else 0x29354a
@@ -425,8 +432,13 @@ class Highway(private val state:Session,private val res:Resources):GLSurfaceView
             2,9->building(4.6f+13.8f*n,region==9)
             3,6->{
                 for(j in 0..2){
-                    origin(k*(8.4f+j*2.36f+n),z-3+j*3f,j*.42f)
-                    tree(3.3f+m*4.9f,n*4+j)
+                    val seed=id*2.65f+j*3.4f+k
+                    origin(k*(8.97f+j*2.76f+n),z-2+j*3.1f,-k*(.28f+.24f*sin(seed)))
+                    tree(3.38f+m*3.2f+j*1.31f+sin(seed),seed)
+                    if(j==0){
+                        origin(k*(6.96f+n),z+1.25f,-k*.41f)
+                        tree(1.35f+n*.77f,seed+.5f)
+                    }
                 }
             }
             4->{
@@ -436,7 +448,7 @@ class Highway(private val state:Session,private val res:Resources):GLSurfaceView
                 box(0f,1.56f,-2.4f,5.23f,3.12f,3.1f,0x816a56,.86f)
                 box(0f,2.8f,-2.4f,4.71f,.33f,3.18f,0x482e2a)
             }
-            5->if(k>0){bluff(n,3+7*m,5.4f);origin(8.6f,z-2);tree(3+n*3,n)}
+            5->if(k>0){outcrop(n,3+7*m,11.8f,false);origin(8.6f,z-2);tree(3+n*3,n)}
             8->{
                 for(j in 0..(id%3)){
                     val y=1.14f+j*2.27f
@@ -454,8 +466,11 @@ class Highway(private val state:Session,private val res:Resources):GLSurfaceView
                 val n=abs(sin(id*32.63f+k*13.5f))
                 val m=abs(sin(id*7.213f-k*33.2f))
                 if(wild && id%2==0){
-                    origin(k*(15.8f+n*9f),z)
-                    bluff(id*1.2f+k,2f+m*m*12f,7.7f+2*n)
+                    val seed=id*1.2f+k
+                    origin(k*(19.9f+n*7f),z+k*4.1f,-k*(.28f+.22f*n))
+                    outcrop(seed,4.7f+m*m*10.43f,19.2f+n*6.1f,r.region!=0)
+                    origin(k*(13.7f+m*3f),z+5.1f,-k*.53f)
+                    outcrop(seed+3.9f,2.47f+n*4.4f,9.9f+m*5.9f,r.region!=0)
                 }
                 if(!wild)sceneryProp(r.region,k,id,z,n,m)
                 origin(k*5.94f,z)
@@ -494,26 +509,22 @@ class Highway(private val state:Session,private val res:Resources):GLSurfaceView
                     }
                 }
                 if(!wild)continue
-                origin(k*(8.6f+n*3),z+m*2)
+                val seed=id*7.872f+k
+                origin(k*(9.21f+n*1.83f),z+m,-k*.46f)
                 if(snow){
-                    tree(3.6f+2*n,m)
+                    tree(4.27f+3.18f*n,seed,true)
+                    origin(k*(12.79f+m),z+3.1f,-k*.3f)
+                    tree(5.3f+4.8f*m,seed+2.1f,true)
                 }else{
-                    if(id%3!=0){
-                        val h=.57f+n*1.36f
-                        bluff(id*7.87f,h,1.55f+m)
-                        origin(k*(7.75f+n*2),z+m*2-1.3f)
-                        bluff(id*7.87f+3f,h*.57f,1.17f)
-                    }
-                    for(j in 0..3){
-                        if((id+j)%3==1)continue
-                        origin(k*(6.63f+n*j+.54f*sin(id*2.31f+j)),z-j*1.77f+.5f*cos(id+j*3f))
-                        for(l in 0..16){
-                            val a=l*2.48f
-                            val u=sin(a)*(.44f+.22f*n)
-                            color(if(l%3==0)0x67502e else if(l%2==0)0x978145 else 0xc79c55)
-                            v(-.093f,0f,0f);v(.093f,0f,0f);v(u,.187f+n*.32f+cos(a)*.19f,cos(a)*.46f)
-                        }
-                    }
+                    outcrop(seed,.84f+n*1.47f,3.3f+m*2.82f,r.region==7)
+                    origin(k*(7.9f+n),z+m-1.64f,-k*.37f)
+                    outcrop(seed+1.5f,.41f+.51f*m,1.37f+n*1.93f,r.region==7)
+                }
+                for(j in 0..2){
+                    val q=sin(seed+2.77f*j)
+                    origin(k*(7.11f+.85f*n+.62f*q),z-4.1f+j*2.61f+.55f*q,-k*.34f)
+                    if(j==1 || q>.56f)outcrop(seed+j,.29f+.13f*q,.94f+.48f*q,r.region!=0)
+                    else patch(0,1.13f+.43f*q,.91f+.29f*q,seed+j,-.38f,.13f,if(snow).88f else 1.05f)
                 }
         }
     }

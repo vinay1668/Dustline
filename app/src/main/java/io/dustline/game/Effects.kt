@@ -91,7 +91,7 @@ internal class Effects {
                 sprite(x,.18f+d*.14f,-1.6f-d,w,w*.75f,0xffcb91,.34f-d*.075f,2)
             }
             for(k in -1..1 step 2){
-                sprite(r.x+k*.754f-2.12f*r.lean,1.018f,-2.15f-k*.75f*r.lean,.63f,.24f,0xff1802,.91f)
+                sprite(r.x+k*.84f-2.23f*r.lean,1.063f,-2.265f-k*.84f*r.lean,.35f,.18f,0xff2d09,.67f)
             }
             if(r.fire>r.interval-.061f) for(i in 0 until r.guns){
                 val x=r.x+(i-(r.guns-1)*.5f)*.47f+2.24f*r.lean

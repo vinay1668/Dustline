@@ -100,25 +100,29 @@ internal class Fleet(resources:Resources) {
             vec3 ref=reflect(-v,n);
             float spec=pow(max(0.,dot(n,normalize(l+v))),32.);
             vec3 c=base*(mix(vec3(.48,.34,.32),vec3(.79,.84,.96),sky)+vec3(.62,.43,.19)*ndl);
-            float reflectivity=k==4. ? .08 : (k==3. ? .79 : .36);
+            float reflectivity=k==4. ? .08 : (k==3. ? .49 : .16);
             c+=reflectivity*(spec*vec3(1.6,1.24,.76)+edge*vec3(.54,.61,.71)+.17*smoothstep(.5,.85,ref.y));
             if(k==5.){
-                c=mix(vec3(.022,.091,.156),vec3(.19,.57,.72),smoothstep(-.53,.84,ref.y));
+                c=mix(vec3(.022,.091,.156),vec3(.127,.244,.318),smoothstep(-.53,.84,ref.y));
                 c+=vec3(.36,.51,.68)*smoothstep(.81,.86,ref.y)+vec3(1.,.68,.28)*spec;
-                c+=vec3(.08,.21,.24)*smoothstep(.18,.43,ref.x+ref.z*.22);
+                c+=vec3(.05,.099,.12)*smoothstep(.18,.43,ref.x+ref.z*.22);
             }
             if(k<1.5 || k==3.){
-                vec2 uv=local.xz+vec2(.27,.79)*local.y;
-                float weather=texture2D(wear,uv*.31).r;
-                float grit=texture2D(wear,uv*1.79).r;
-                float line=step(.967,fract(uv.y*9.+grit*.05));
-                c*=.73+weather*.29+grit*.152;
-                c=mix(c,vec3(.51,.415,.299),clamp((1.28-local.y)*.25,0.,.22)*weather);
-                c+=vec3(.16,.133,.12)*line*smoothstep(.67,.82,grit);
-                if(k==1. && base.g<.56){
-                    float pattern=texture2D(wear,uv*.136).g;
-                    c*=.66+.16*step(.35,pattern)+.22*step(.43,pattern)+.19*step(.5,pattern);
+                vec2 uv=local.xz+vec2(.46,.81)*local.y;
+                vec3 fields=texture2D(wear,uv*.176).rgb;
+                vec3 detail=texture2D(wear,uv*1.34).rgb;
+                if(k==1.){
+                    float pigment=fields.g*.64+fields.b*.36+.07*(detail.b-.5);
+                    float camo=smoothstep(.48,.52,pigment);
+                    float oxide=smoothstep(.64,.675,pigment);
+                    c*=mix(vec3(1.02),vec3(.63,.69,.61),camo);
+                    c*=mix(vec3(1.),vec3(.48,.48,.55),oxide);
+                    float chip=smoothstep(.81,.935,detail.r)*smoothstep(.4,.68,fields.r);
+                    c=mix(c,vec3(.23,.204,.167),chip*.87);
                 }
+                c*=.746+.34*detail.g+.16*fields.r;
+                float dust=clamp(1.37-local.y,0.,1.)*(.13+.43*detail.r);
+                c=mix(c,vec3(.52,.424,.318),dust);
             }
             c*=finish.y*lightTint;
             vec2 delta=pose.xy-blast.xy;
@@ -137,8 +141,8 @@ internal class Fleet(resources:Resources) {
     private val tint=glGetUniformLocation(id,"lightTint")
     private val wear=glGetUniformLocation(id,"wear")
     private val blast=glGetUniformLocation(id,"blast")
-    private val buffers=IntArray(12)
-    private val sizes=IntArray(12)
+    private val buffers=IntArray(13)
+    private val sizes=IntArray(13)
     init {
         val data=resources.assets.open("fleet.bin").use { it.readBytes() }
         val buf=ByteBuffer.allocateDirect(data.size).order(ByteOrder.LITTLE_ENDIAN)
@@ -168,7 +172,7 @@ internal class Fleet(resources:Resources) {
     fun draw(r:Run,view:FloatArray){
         glUseProgram(id);glUniform4fv(cam,1,view,0)
         glEnableVertexAttribArray(2)
-        glUniform1i(wear,2)
+        glUniform1i(wear,4)
         val flare=r.blasts.lastOrNull()
         if(flare!=null)glUniform4f(blast,flare.x,flare.z,(1f-flare.age*2.25f).coerceAtLeast(0f),0f)
         else glUniform4f(blast,0f,0f,0f,0f)
@@ -181,7 +185,11 @@ internal class Fleet(resources:Resources) {
         }
         if(r.hull>0){
             glUniform4f(pose,r.x,0f,r.lean,1f)
-            glUniform3f(paint,1f,.687f,.048f)
+            when(r.region){
+                1,7 -> glUniform3f(paint,.76f,.787f,.77f)
+                3,6 -> glUniform3f(paint,.581f,.584f,.405f)
+                else -> glUniform3f(paint,.807f,.705f,.485f)
+            }
             glUniform4f(suspension,0f,0f,0f,0f)
             for(j in -1..1)part(0,z=j*1.24f,spin=r.distance/.51f)
             val recoil=((r.fire/r.interval-.57f)*.36f).coerceAtLeast(0f)
@@ -212,13 +220,14 @@ internal class Fleet(resources:Resources) {
             when(t){
                 UnitType.TANK->glUniform3f(paint,.41f,.47f,.32f)
                 UnitType.APC->glUniform3f(paint,.40f,.46f,.42f)
-                UnitType.BOSS->glUniform3f(paint,.54f,.17f,.12f)
-                UnitType.FUEL->glUniform3f(paint,.94f,.26f,.046f)
-                else->glUniform3f(paint,.64f,.24f,.16f)
+                UnitType.BOSS->glUniform3f(paint,.54f,.32f,.22f)
+                UnitType.FUEL->glUniform3f(paint,.58f,.47f,.347f)
+                else->glUniform3f(paint,.486f,.427f,.346f)
             }
             if(drone){part(7);continue}
             if(t==UnitType.TANK || boss)part(8) else part(5)
             if(t==UnitType.APC)part(11)
+            if(t==UnitType.BUGGY)part(12)
             if(t==UnitType.FUEL)part(4)
             if(t==UnitType.TANK || boss){
                 part(6)

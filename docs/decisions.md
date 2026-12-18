@@ -17,3 +17,7 @@ Preserve progress by mission number. Expanding chapters from four to eight stage
 Use eight repeatable objective types with chapter-specific sequences, enemy formations and terrain hazards. Seed each mission consistently so a retry rewards learning the fight. Automated drivers compare idle, target-seeking and evasive play. Human playtesting remains the measure of pacing and fairness.
 
 Keep the full-resolution native renderer. Add original Blender infantry and tracked armor, a generated ImageGen atlas for nine additional horizons and procedural turbulence for explosions. Keep scene geometry, combat and lighting live. Bundle textures and synthesized sound locally.
+
+## Graphics pass 0.4.0
+
+Use a shared atlas of cutout foliage and cliff faces for the fixed chase camera. The textured surfaces limit the number of triangles needed for leaves and weathered edges. The tradeoff is repeated silhouettes and limited viewing angles. The rover, turret, cargo and running gear use modeled geometry because the camera sees those surfaces at close range. New image references and prompts are in [the art notes](../art/imagery.md).

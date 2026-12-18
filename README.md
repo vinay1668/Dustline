@@ -11,17 +11,24 @@ Android 8+ &nbsp; / &nbsp; 80 missions &nbsp; / &nbsp; 10 regions &nbsp; / &nbsp
 </div>
 
 <p align="center">
-  <img width="23%" src="docs/screens/0.3.1/dust-road031.png" alt="An armored rover lines up a marked fuel truck on the desert highway">
-  <img width="23%" src="docs/screens/0.3.1/dust-squad031.png" alt="Infantry and a tracked tank return fire as the rover changes lanes">
-  <img width="23%" src="docs/screens/0.3.1/chapter-3.png" alt="Blackout City at night">
-  <img width="23%" src="docs/screens/0.3.1/chapter-8.png" alt="An explosion on the road through Storm Divide">
+  <img width="23%" src="docs/screens/0.4.0/road.png" alt="Desert camouflage and twin cannons on the Red Mesa highway">
+  <img width="23%" src="docs/screens/0.4.0/chapter-4.png" alt="Infantry on the forest road">
+  <img width="23%" src="docs/screens/0.4.0/commander.png" alt="A command tank at Frost Ridge">
+  <img width="23%" src="docs/screens/0.4.0/chapter-8.png" alt="An explosion on the road through Storm Divide">
 </p>
 
-*Left to right — two Android gameplay captures, then two desktop previews of the game renderer with the HUD hidden.*
+*Version 0.4.0. The first image is Android gameplay. The other three use the desktop game renderer with the HUD hidden, including a staged commander encounter. [Open the full gallery](docs/screens/0.4.0/README.md).*
 
 The only road to the field hospital is blocked. Your first job is to open it. By the time you reach the capital, you'll be threading a convoy through artillery fire, protecting an evacuation route and hunting down the last command tanks.
 
 Dustline is a portrait arcade shooter. Your rover fires straight ahead, so every lane change is also a choice about what to shoot. Stay on a fuel truck for another second, or break away to save your last point of armor?
+
+## New in 0.4.0
+
+- Rebuilt the rover, scouts, carriers, fuel trucks and tank turrets with modeled armor, hatches, grilles and stowage.
+- Added desert, winter and woodland camouflage, with dust and paint wear.
+- Added detailed pines, broadleaf trees, sandstone and granite. Mountain formations stay grounded and emerge through haze as you approach.
+- Updated the title screen and launcher icon to match the new rover.
 
 ## Install and play
 
@@ -110,7 +117,7 @@ See the [game rules](docs/product.md), [architecture](docs/architecture.md), [de
 
 <p align="center"><img width="52%" src="art/chase.png" alt="Studio render of the solar-yellow rover from behind"></p>
 
-The [editable Blender scene](art/Dustline.blend) is included. The studio render above uses separate lighting. [forge.py](art/forge.py) builds the models, bakes ambient occlusion and writes the compact mesh data read by the game. The cover and distant horizons use AI-generated artwork. Vehicles, roadside geometry, effects and sound are generated from project code.
+The [editable Blender scene](art/Dustline.blend) is included. The studio render above uses separate lighting. [forge.py](art/forge.py) builds the models, bakes ambient occlusion and writes the compact mesh data read by the game. The cover, distant horizons and [wilderness atlas](art/imagery.md) use AI-generated artwork. Vehicles, roadside geometry, effects and sound are generated from project code.
 
 The following optional commands overwrite generated files, including the Blender scene. Save hand edits separately first. The tools used were Blender 5.0.1 and Python 3 with NumPy and Pillow. The audio script uses only the Python standard library.
 
