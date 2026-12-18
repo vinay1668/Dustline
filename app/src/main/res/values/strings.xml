@@ -1,0 +1,208 @@
+<resources>
+    <string name="app_name">Dustline</string>
+    <string-array name="zones">
+        <item>Red Mesa</item>
+        <item>Frost Ridge</item>
+        <item>Blackout City</item>
+        <item>Emerald Basin</item>
+        <item>Cinder Works</item>
+        <item>Azure Coast</item>
+        <item>Copper Valley</item>
+        <item>Storm Divide</item>
+        <item>Port Ash</item>
+        <item>Last Capital</item>
+    </string-array>
+    <string-array name="story">
+        <item>Reopen the only road to the field hospital.</item>
+        <item>Keep the mountain rescue corridor open.</item>
+        <item>Take back the power grid before dawn.</item>
+        <item>Get the trapped patrol out of the basin.</item>
+        <item>Stop a raid on the refinery fuel reserves.</item>
+        <item>Hold the coast road for the evacuation.</item>
+        <item>Protect the last rail link to the valley.</item>
+        <item>Break the blockade at the mountain pass.</item>
+        <item>Secure the harbor for the relief ships.</item>
+        <item>Clear the final route out of the capital.</item>
+    </string-array>
+    <string-array name="hazards">
+        <item>Ambushes along the highway</item>
+        <item>Ice slows lane changes</item>
+        <item>Drones return fire after dark</item>
+        <item>Infantry ambushes in the undergrowth</item>
+        <item>Artillery strikes twice in quick succession</item>
+        <item>Armored reserves follow the first wave</item>
+        <item>Hidden mines trail enemy formations</item>
+        <item>Armed drones and frequent artillery</item>
+        <item>Reserve tanks fire across both lanes</item>
+        <item>Double strikes and armed drones</item>
+    </string-array>
+    <string-array name="missions">
+        <item>First contact</item>
+        <item>Fuel raid</item>
+        <item>Swarm patrol</item>
+        <item>Iron Jackal</item>
+        <item>Hold the hospital</item>
+        <item>Lost dispatch</item>
+        <item>Red barricade</item>
+        <item>Scorched pass</item>
+        <item>Cold supply</item>
+        <item>Whiteout</item>
+        <item>Icebreaker</item>
+        <item>Frost Titan</item>
+        <item>Glacier gate</item>
+        <item>Avalanche</item>
+        <item>Eyes above</item>
+        <item>Polar siege</item>
+        <item>Rooftop hunters</item>
+        <item>Grid defense</item>
+        <item>Midnight tankers</item>
+        <item>Night Warden</item>
+        <item>Power surge</item>
+        <item>Steel avenue</item>
+        <item>Black box</item>
+        <item>City of glass</item>
+        <item>Lost patrol</item>
+        <item>Canopy swarm</item>
+        <item>River crossing</item>
+        <item>The Crocodile</item>
+        <item>Jungle armor</item>
+        <item>Hidden depot</item>
+        <item>Last outpost</item>
+        <item>Basin lockdown</item>
+        <item>Furnace line</item>
+        <item>Dry pipeline</item>
+        <item>Firebreak</item>
+        <item>The Smelter</item>
+        <item>Burned orders</item>
+        <item>Tank farm</item>
+        <item>Ash cloud</item>
+        <item>Flash point</item>
+        <item>Beachhead</item>
+        <item>Tide charts</item>
+        <item>Gull flight</item>
+        <item>Sea Wolf</item>
+        <item>Tankers at dawn</item>
+        <item>Cape fortress</item>
+        <item>Salt highway</item>
+        <item>Final ferry</item>
+        <item>Steel bridge</item>
+        <item>Depot defense</item>
+        <item>Harvest run</item>
+        <item>The Huntsman</item>
+        <item>Signal lost</item>
+        <item>Hornet nest</item>
+        <item>Railhead</item>
+        <item>Autumn offensive</item>
+        <item>Thunderheads</item>
+        <item>Storm chase</item>
+        <item>Downed pilot</item>
+        <item>Lightning Rod</item>
+        <item>Mountain guns</item>
+        <item>Ridge defense</item>
+        <item>Black ice</item>
+        <item>Eye of the storm</item>
+        <item>Cargo breach</item>
+        <item>Dock artillery</item>
+        <item>Red freighters</item>
+        <item>The Admiral</item>
+        <item>Sea patrol</item>
+        <item>Customs gate</item>
+        <item>Ship manifest</item>
+        <item>Last departure</item>
+        <item>Missing convoy</item>
+        <item>City perimeter</item>
+        <item>Ash wings</item>
+        <item>The Regent</item>
+        <item>Empty reserves</item>
+        <item>Palace armor</item>
+        <item>Liberation road</item>
+        <item>Last stand</item>
+    </string-array>
+    <string-array name="tasks">
+        <item>Break through and destroy the lead tank</item>
+        <item>Destroy %d fuel trucks before the finish</item>
+        <item>Shoot down %d drones before the finish</item>
+        <item>Hunt down the enemy commander</item>
+        <item>Stop %d armored carriers from reaching base</item>
+        <item>Drive over %d gold intel cases</item>
+        <item>Destroy %d tanks, then defeat the commander</item>
+        <item>Destroy %d fuel trucks, then defeat both bosses</item>
+    </string-array>
+    <string-array name="orders">
+        <item>Assault</item>
+        <item>Fuel raid</item>
+        <item>Air defense</item>
+        <item>Bounty</item>
+        <item>Base defense</item>
+        <item>Recovery</item>
+        <item>Siege</item>
+        <item>Final assault</item>
+    </string-array>
+    <string-array name="parts">
+        <item>Armor</item><item>Cannon</item><item>Fire rate</item>
+    </string-array>
+    <string-array name="benefits">
+        <item>+1 armor point</item><item>+10.4% shot damage</item><item>4.7 ms faster reload</item>
+    </string-array>
+    <string name="drive">DRIVE</string>
+    <string name="garage">GARAGE</string>
+    <string name="missions_label">MISSIONS</string>
+    <string name="retry">RETRY</string>
+    <string name="next_mission">NEXT MISSION</string>
+    <string name="settings">Settings</string>
+    <string name="motion">Camera shake</string>
+    <string name="sound">Sound effects</string>
+    <string name="resume">RESUME</string>
+    <string name="paused">Paused</string>
+    <string name="exit_run">END RUN</string>
+    <string name="victory">Mission clear</string>
+    <string name="complete">Campaign clear</string>
+    <string name="failure">Rover down</string>
+    <string name="missed">Target missed</string>
+    <string name="home">HOME</string>
+    <string name="hint">Slide to steer  •  Auto-fire is on</string>
+    <string name="crate_hint">Shoot blue crates to add guns</string>
+    <string name="hull">ARMOR</string>
+    <string name="boss">BOSS</string>
+    <string name="goal">TARGET</string>
+    <string name="upgrade_gun">Cannons ×%d</string>
+    <string name="upgrade_rocket">Missiles ×%d</string>
+    <string name="repair">Armor restored</string>
+    <string name="bonus">+12 bonus scrap</string>
+    <string name="kills">Destroyed</string>
+    <string name="scrap">Scrap earned</string>
+    <string name="stars">Clear  •  Half armor left  •  3 crates</string>
+    <string name="max_rank">MAX</string>
+    <string name="on">ON</string>
+    <string name="off">OFF</string>
+    <string name="level">MISSION %02d</string>
+    <string name="back">BACK</string>
+    <string name="saved">Keep your scrap and return to base</string>
+    <string name="upgrades">Permanent upgrades for every mission</string>
+    <string name="controls">Slide anywhere to steer. Guns fire automatically.</string>
+    <string name="loot">Blue adds guns. Purple adds guided missiles.</string>
+    <string name="health">Green repairs armor. Full upgrades give scrap.</string>
+    <string name="hazard">Dodge red lanes or risk losing a cannon.</string>
+    <string name="guide">Field guide</string>
+    <string name="seconds">%d s left</string>
+    <string name="dodge">DODGE THE RED LANE</string>
+    <string name="previous">PREVIOUS</string>
+    <string name="next">NEXT</string>
+    <string name="breach">Base overrun</string>
+    <string name="timeout">Boss escaped</string>
+    <string name="boss_in">COMMANDER INBOUND</string>
+    <string name="second">FINAL COMMANDER</string>
+    <string name="secured">Target met. Reach the finish.</string>
+    <string name="defense">Carriers through  %1$d / %2$d</string>
+    <string name="lost">Carrier broke through</string>
+    <string name="overdrive">OVERDRIVE</string>
+    <string name="chain">STREAK ×%d</string>
+    <string name="help_combo">8 kills in a streak boost your fire rate.</string>
+    <string name="phase_two">PHASE 2</string>
+    <string name="phase_one">PHASE 1</string>
+    <string name="go_boss">Reach the commander</string>
+    <string name="report">Best streak ×%d</string>
+    <string name="chapter_count">CHAPTER %1$02d / %2$02d</string>
+    <string name="overall">Cleared  %1$d / %2$d</string>
+    <string name="goal_boss">Destroy both command tanks</string>
+</resources>

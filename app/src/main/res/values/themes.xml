@@ -1,0 +1,9 @@
+<resources>
+    <style name="Base.Dustline" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#061F37</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:navigationBarColor">#061F37</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+    <style name="Theme.Dustline" parent="Base.Dustline" />
+</resources>
